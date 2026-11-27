@@ -10,6 +10,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Intent
+import android.graphics.Bitmap
+import java.io.ByteArrayOutputStream
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import java.util.Locale
@@ -53,6 +55,29 @@ private suspend fun askTeacher(endpoint: String, subject: String, grade: Int, qu
         } finally { connection.disconnect() }
     }
 
+private suspend fun readPhoto(endpoint: String, bitmap: Bitmap): String = withContext(Dispatchers.IO) {
+    val url = URL(endpoint.trimEnd('/') + "/camera/")
+    require(url.protocol == "https" && url.userInfo == null)
+    val connection = url.openConnection() as HttpsURLConnection
+    val boundary = "TestCity" + java.util.UUID.randomUUID()
+    try {
+        connection.instanceFollowRedirects = false
+        connection.requestMethod = "POST"
+        connection.connectTimeout = 10000
+        connection.readTimeout = 40000
+        connection.doOutput = true
+        connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+        val bytes = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
+        connection.outputStream.use {
+            it.write(("--$boundary\r\nContent-Disposition: form-data; name=\"image\"; filename=\"question.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n").toByteArray())
+            it.write(bytes)
+            it.write("\r\n--$boundary--\r\n".toByteArray())
+        }
+        check(connection.responseCode in 200..299)
+        JSONObject(connection.inputStream.bufferedReader().use { it.readText() }).getString("question")
+    } finally { connection.disconnect() }
+}
+
 @Composable
 fun AiTeacherScreen(onBack: () -> Unit) {
     var endpoint by remember { mutableStateOf("") }
@@ -72,6 +97,18 @@ fun AiTeacherScreen(onBack: () -> Unit) {
     var board by remember { mutableStateOf(false) }
     val strokes = remember { mutableStateListOf<Pair<Offset, Offset>>() }
     var voiceError by remember { mutableStateOf("") }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap ->
+        if (bitmap != null) {
+            val target = endpoint.trim()
+            busy = true
+            scope.launch {
+                try { question = readPhoto(target, bitmap).take(1000) }
+                catch (cancel: CancellationException) { throw cancel }
+                catch (_: Exception) { voiceError = "Rasmni o‘qib bo‘lmadi." }
+                finally { busy = false }
+            }
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = onBack) { Text("Orqaga") }
         Text("AI Ustoz", style = MaterialTheme.typography.headlineMedium)
@@ -105,6 +142,10 @@ fun AiTeacherScreen(onBack: () -> Unit) {
             }) { Text("Tinglash") }
         }
         if (voiceError.isNotBlank()) Text(voiceError)
+        OutlinedButton(enabled = !busy && endpoint.startsWith("https://"), onClick = {
+            try { camera.launch(null) } catch (_: Exception) { voiceError = "Kamera mavjud emas." }
+        }) { Text("Kamera orqali savol") }
+        VirtualTeacherAvatar(busy)
         TextButton(onClick = { board = !board }) { Text("Interaktiv doska") }
         if (board) {
             val ink = MaterialTheme.colorScheme.onSurface
