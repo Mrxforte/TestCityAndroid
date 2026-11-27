@@ -23,6 +23,10 @@ fun ScienceLab() {
             TextButton(onClick={mode=0}) { Text("Fizika") }
             TextButton(onClick={mode=1}) { Text("Matematika") }
         }
+        Row {
+            TextButton(onClick={mode=2}) { Text("Kimyo") }
+            TextButton(onClick={mode=3}) { Text("Biologiya") }
+        }
         if(mode==0) {
             Text("Nyutonning ikkinchi qonuni: F = ma")
             Text("Massa: ${mass.toInt()} kg")
@@ -42,7 +46,7 @@ fun ScienceLab() {
                     drawLine(axis,end,end+Offset(-12f,8f),5f)
                 }
             }
-        } else {
+        } else if(mode==1) {
             Text("Chiziqli funksiya: y = kx + b")
             Text("k = ${slope.toInt()}")
             Slider(value=slope,onValueChange={slope=it},valueRange=-3f..3f,steps=5)
@@ -57,6 +61,37 @@ fun ScienceLab() {
                 for(i in -100 until 100) {
                     val a=point(i/10f); val b=point((i+1)/10f)
                     if(a.x in 0f..size.width && b.x in 0f..size.width && a.y in 0f..size.height && b.y in 0f..size.height) drawLine(ink,a,b,4f)
+                }
+            }
+        } else if(mode==2) {
+            var hydrogen by remember { mutableStateOf(4f) }
+            var oxygen by remember { mutableStateOf(2f) }
+            val reactions = minOf(hydrogen.toInt()/2,oxygen.toInt())
+            Text("2H₂ + O₂ → 2H₂O")
+            Text("H₂ molekulalari: "+hydrogen.toInt())
+            Slider(hydrogen,{hydrogen=it},valueRange=0f..10f,steps=9)
+            Text("O₂ molekulalari: "+oxygen.toInt())
+            Slider(oxygen,{oxygen=it},valueRange=0f..10f,steps=9)
+            Text("Suv: "+(2*reactions)+"; qolgan H₂: "+(hydrogen.toInt()-2*reactions)+"; O₂: "+(oxygen.toInt()-reactions))
+            Canvas(Modifier.fillMaxWidth().height(150.dp)) {
+                repeat(2*reactions) { n ->
+                    val center=Offset(size.width*(n%5+0.5f)/5,size.height*(n/5+0.5f)/2)
+                    drawCircle(ink,14f,center)
+                    drawCircle(axis,8f,center+Offset(-16f,14f))
+                    drawCircle(axis,8f,center+Offset(16f,14f))
+                }
+            }
+        } else {
+            var generation by remember { mutableStateOf(0) }
+            Text("Mitoz: ideal modelda hujayralar soni har bo‘linishda ikki baravar ortadi.")
+            Text("Bo‘linish: "+generation+"; hujayralar: "+(1 shl generation))
+            Slider(generation.toFloat(),{generation=it.toInt()},valueRange=0f..5f,steps=4)
+            Canvas(Modifier.fillMaxWidth().height(200.dp)) {
+                repeat(1 shl generation) { n ->
+                    val center=Offset(size.width*(n%8+0.5f)/8,size.height*(n/8+0.5f)/4)
+                    val radius=minOf(size.width/20,size.height/10)
+                    drawCircle(ink,radius,center)
+                    drawCircle(axis,radius*.35f,center)
                 }
             }
         }
