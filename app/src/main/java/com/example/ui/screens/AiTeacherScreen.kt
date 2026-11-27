@@ -80,6 +80,8 @@ private suspend fun readPhoto(endpoint: String, bitmap: Bitmap): String = withCo
 
 @Composable
 fun AiTeacherScreen(onBack: () -> Unit) {
+    var adaptive by remember { mutableStateOf(false) }
+    if (adaptive) { AdaptiveStudyScreen { adaptive = false }; return }
     var endpoint by remember { mutableStateOf("") }
     var subject by remember { mutableStateOf("") }
     var grade by remember { mutableStateOf("7") }
@@ -111,6 +113,7 @@ fun AiTeacherScreen(onBack: () -> Unit) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = onBack) { Text("Orqaga") }
+        TextButton(onClick = { adaptive = true }) { Text("Shaxsiy o‘quv dasturi") }
         Text("AI Ustoz", style = MaterialTheme.typography.headlineMedium)
         OutlinedTextField(endpoint, { endpoint = it }, label = { Text("HTTPS API manzili (/api/teacher/)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         OutlinedTextField(subject, { subject = it }, label = { Text("Darslikdagi fan nomi") }, modifier = Modifier.fillMaxWidth())
