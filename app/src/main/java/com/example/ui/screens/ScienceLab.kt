@@ -27,6 +27,7 @@ fun ScienceLab() {
             TextButton(onClick={mode=2}) { Text("Kimyo") }
             TextButton(onClick={mode=3}) { Text("Biologiya") }
         }
+        LabExercises(mode)
         if(mode==0) {
             Text("Nyutonning ikkinchi qonuni: F = ma")
             Text("Massa: ${mass.toInt()} kg")
