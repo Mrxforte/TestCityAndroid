@@ -149,6 +149,9 @@ fun AiTeacherScreen(onBack: () -> Unit) {
             try { camera.launch(null) } catch (_: Exception) { voiceError = "Kamera mavjud emas." }
         }) { Text("Kamera orqali savol") }
         VirtualTeacherAvatar(busy)
+        var lab by remember { mutableStateOf(false) }
+        TextButton(onClick = { lab = !lab }) { Text("Virtual laboratoriya") }
+        if (lab) ScienceLab()
         TextButton(onClick = { board = !board }) { Text("Interaktiv doska") }
         if (board) {
             val ink = MaterialTheme.colorScheme.onSurface
