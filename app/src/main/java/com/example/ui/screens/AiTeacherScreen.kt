@@ -1,6 +1,18 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
+import android.speech.RecognizerIntent
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -50,6 +62,16 @@ fun AiTeacherScreen(onBack: () -> Unit) {
     var answer by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var ttsReady by remember { mutableStateOf(false) }
+    val tts = remember { TextToSpeech(context.applicationContext) { status -> ttsReady = status == TextToSpeech.SUCCESS } }
+    DisposableEffect(tts) { onDispose { tts.stop(); tts.shutdown() } }
+    val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { question = it.take(1000) }
+    }
+    var board by remember { mutableStateOf(false) }
+    val strokes = remember { mutableStateListOf<Pair<Offset, Offset>>() }
+    var voiceError by remember { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = onBack) { Text("Orqaga") }
         Text("AI Ustoz", style = MaterialTheme.typography.headlineMedium)
@@ -71,6 +93,33 @@ fun AiTeacherScreen(onBack: () -> Unit) {
                 finally { busy = false }
             }
         }) { Text("Tushuntirib ber") }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = {
+                try {
+                    speech.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, "uz-UZ"))
+                } catch (_: Exception) { voiceError = "Ovoz tanish xizmati mavjud emas." }
+            }) { Text("Mikrofon") }
+            OutlinedButton(enabled = ttsReady && answer.isNotBlank(), onClick = {
+                if (tts.setLanguage(Locale.forLanguageTag("uz-UZ")) < 0) voiceError = "O‘zbekcha ovoz qurilmada mavjud emas."
+                else tts.speak(answer, TextToSpeech.QUEUE_FLUSH, null, "teacher")
+            }) { Text("Tinglash") }
+        }
+        if (voiceError.isNotBlank()) Text(voiceError)
+        TextButton(onClick = { board = !board }) { Text("Interaktiv doska") }
+        if (board) {
+            val ink = MaterialTheme.colorScheme.onSurface
+            Surface(tonalElevation = 2.dp) {
+                Canvas(Modifier.fillMaxWidth().height(240.dp).pointerInput(Unit) {
+                    detectDragGestures { change, drag ->
+                        if (strokes.size < 10000) strokes.add((change.position - drag) to change.position)
+                        change.consume()
+                    }
+                }) {
+                    strokes.forEach { (a,b) -> drawLine(ink,a,b,4f) }
+                }
+            }
+            TextButton(onClick = { strokes.clear() }) { Text("Doskani tozalash") }
+        }
         if (busy) CircularProgressIndicator()
         if (answer.isNotBlank()) Text(answer)
     }
