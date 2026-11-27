@@ -148,6 +148,11 @@ fun AiTeacherScreen(onBack: () -> Unit) {
         OutlinedButton(enabled = !busy && endpoint.startsWith("https://"), onClick = {
             try { camera.launch(null) } catch (_: Exception) { voiceError = "Kamera mavjud emas." }
         }) { Text("Kamera orqali savol") }
+        var live by remember { mutableStateOf(false) }
+        TextButton(onClick = { live = !live }) { Text(if (live) "Jonli rejimni yopish" else "Jonli ovozli suhbat") }
+        if (live) LiveTeacher(endpoint.startsWith("https://") && subject.isNotBlank() && (grade.toIntOrNull() ?: 0) in 1..11 && !busy) { spoken ->
+            askTeacher(endpoint.trim(), subject.trim(), grade.toInt(), spoken)
+        }
         VirtualTeacherAvatar(busy)
         var lab by remember { mutableStateOf(false) }
         TextButton(onClick = { lab = !lab }) { Text("Virtual laboratoriya") }
