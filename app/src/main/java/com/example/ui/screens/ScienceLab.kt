@@ -27,6 +27,9 @@ fun ScienceLab() {
             TextButton(onClick={mode=2}) { Text("Kimyo") }
             TextButton(onClick={mode=3}) { Text("Biologiya") }
         }
+        var animated by remember { mutableStateOf(false) }
+        OutlinedButton(onClick={animated=!animated}) { Text(if(animated) "Oddiy laboratoriya" else "Animatsiyali mavzular") }
+        if(animated) { AnimatedLab() } else {
         LabExercises(mode)
         if(mode==0) {
             Text("Nyutonning ikkinchi qonuni: F = ma")
@@ -95,6 +98,7 @@ fun ScienceLab() {
                     drawCircle(axis,radius*.35f,center)
                 }
             }
+        }
         }
     }
 }
