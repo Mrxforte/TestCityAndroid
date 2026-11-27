@@ -26,6 +26,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import com.example.ui.screens.AiTeacherScreen
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,6 +62,14 @@ fun TestCityApp(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val dimens = TestCityTheme.dimens
+    var teacherOpen by remember { mutableStateOf(false) }
+    if (teacherOpen) {
+        BackHandler { teacherOpen = false }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(dimens.spaceXl)) {
+            AiTeacherScreen(onBack = { teacherOpen = false })
+        }
+        return
+    }
 
     // Hide status & navigation bars in true immersive mode whenever playing any game screen
     ImmersiveGameSystemUiEffect(isImmersive = state.isFullScreenGame)
@@ -183,6 +196,9 @@ fun TestCityApp(
                             .verticalScroll(scrollState)
                             .padding(horizontal = dimens.spaceXl, vertical = dimens.spaceLg)
                     ) {
+                        if (screenId == 13) {
+                            Button(onClick = { teacherOpen = true }) { Text("AI Ustoz") }
+                        }
                         when {
                             screenId in 1..23 -> RenderOnboardingAndHomeScreens(
                                 state = state,
