@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="TextAppearance.TestCity.Title" parent="android:TextAppearance.Material.Title">
+        <item name="android:textColor">@color/tc_ink</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.TestCity.Body" parent="android:TextAppearance.Material.Body1">
+        <item name="android:textColor">@color/tc_ink</item>
+    </style>
+
+    <style name="TextAppearance.TestCity.Caption" parent="android:TextAppearance.Material.Caption">
+        <item name="android:textColor">@color/tc_muted</item>
+    </style>
+
+    <style name="Widget.TestCity.Surface" parent="android:Widget">
+        <item name="android:background">@color/tc_paper</item>
+    </style>
+</resources>

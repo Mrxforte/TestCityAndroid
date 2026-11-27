@@ -1,0 +1,6 @@
+{
+  "name": "TestCity",
+  "description": "TestCity — 100 ekranli ta'lim, mavzuli test, DTM simulyatsiyasi, sertifikatlar va bilim o'yinlari platformasi (Local-First & Offline Caching)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

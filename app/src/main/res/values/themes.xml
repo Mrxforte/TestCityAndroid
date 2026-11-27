@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TestCity" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/tc_paper</item>
+        <item name="android:navigationBarColor">@color/tc_card_bg</item>
+        <item name="android:windowBackground">@color/tc_paper</item>
+    </style>
+
+    <style name="Theme.MyApplication" parent="Theme.TestCity" />
+</resources>

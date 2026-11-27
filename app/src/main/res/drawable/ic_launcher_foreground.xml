@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Offset shadow block matching TestCity brand mark -->
+    <path
+        android:fillColor="#FF29456A"
+        android:pathData="M34,34 L82,34 A10,10 0 0,1 92,44 L92,82 A10,10 0 0,1 82,92 L34,92 A10,10 0 0,1 24,82 L24,44 A10,10 0 0,1 34,34 Z" />
+    <!-- Lime card mark -->
+    <path
+        android:fillColor="#FFD7F870"
+        android:pathData="M28,26 L76,26 A10,10 0 0,1 86,36 L86,76 A10,10 0 0,1 76,86 L28,86 A10,10 0 0,1 18,76 L18,36 A10,10 0 0,1 28,26 Z" />
+    <!-- Bold 'T' monogram in Navy -->
+    <path
+        android:fillColor="#FF111F37"
+        android:pathData="M34,38 L70,38 L70,47 L57,47 L57,74 L47,74 L47,47 L34,47 Z" />
+</vector>

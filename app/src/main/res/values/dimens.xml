@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 8dp Grid & Spacing System -->
+    <dimen name="spacing_xxs">4dp</dimen>
+    <dimen name="spacing_xs">6dp</dimen>
+    <dimen name="spacing_sm">8dp</dimen>
+    <dimen name="spacing_md">12dp</dimen>
+    <dimen name="spacing_lg">16dp</dimen>
+    <dimen name="spacing_xl">20dp</dimen>
+    <dimen name="spacing_xxl">24dp</dimen>
+    <dimen name="spacing_xxxl">32dp</dimen>
+
+    <!-- Corner Radii -->
+    <dimen name="radius_sm">8dp</dimen>
+    <dimen name="radius_md">12dp</dimen>
+    <dimen name="radius_lg">16dp</dimen>
+    <dimen name="radius_xl">20dp</dimen>
+    <dimen name="radius_hero">24dp</dimen>
+    <dimen name="radius_pill">999dp</dimen>
+
+    <!-- Component Heights & Touch Targets (Accessibility >= 48dp) -->
+    <dimen name="touch_target_min">48dp</dimen>
+    <dimen name="button_height_primary">52dp</dimen>
+    <dimen name="button_height_secondary">48dp</dimen>
+    <dimen name="row_min_height">60dp</dimen>
+    <dimen name="icon_box_size">46dp</dimen>
+    <dimen name="avatar_size_sm">48dp</dimen>
+    <dimen name="avatar_size_lg">80dp</dimen>
+    <dimen name="progress_bar_height">8dp</dimen>
+    <dimen name="score_ring_size">150dp</dimen>
+    <dimen name="score_ring_stroke">12dp</dimen>
+    <dimen name="max_content_width">600dp</dimen>
+</resources>

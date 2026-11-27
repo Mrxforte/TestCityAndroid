@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">TestCity</string>
+    <string name="brand_pill_100">100 ekran</string>
+    <string name="brand_subtitle">Local-First o\'quv va test platformasi</string>
+    <string name="action_back">Orqaga</string>
+    <string name="action_continue">Davom etish</string>
+    <string name="action_start">Boshlash</string>
+    <string name="action_search">Qidirish</string>
+    <string name="action_save">Saqlash</string>
+    <string name="action_retry">Qayta urinish</string>
+    <string name="action_sync_now">Hozir sinxronlash</string>
+    <string name="action_clear_expired_cache">Muddati o\'tgan keshni tozalash</string>
+    <string name="action_audit_sheet">API auditi va 100 ekran xaritasi</string>
+    <string name="action_screen_picker">100 ekran katalogi</string>
+    <string name="nav_home">Bosh</string>
+    <string name="nav_tests">Testlar</string>
+    <string name="nav_games">O\'yinlar</string>
+    <string name="nav_leaderboard">Reyting</string>
+    <string name="nav_profile">Profil</string>
+    <string name="search_screens_hint">100 ekran yoki fan ichidan qidirish…</string>
+    <string name="search_subjects_hint">Fan nomini qidiring…</string>
+    <string name="cache_status_active">Room Local-First kesh faol (TTL + LRU himoyalangan)</string>
+    <string name="cache_offline_ready">Offline rejim tayyor · ma\'lumotlar qurilmada saqlangan</string>
+    <string name="greeting_user">Salom, %1$s</string>
+    <string name="hero_question">Keyingi marrangiz\nqanday?</string>
+    <string name="streak_days">♨ %1$d kun</string>
+    <string name="ad_banner_placeholder">Reklama · sinov joyi · Moslashuvchan banner</string>
+</resources>
