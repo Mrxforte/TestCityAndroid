@@ -57,7 +57,7 @@ fun AiTeacherScreen(onBack: () -> Unit) {
         OutlinedTextField(subject, { subject = it }, label = { Text("Darslikdagi fan nomi") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(grade, { grade = it }, label = { Text("Sinf (1–11)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         OutlinedTextField(question, { question = it.take(1000) }, label = { Text("Qaysi mavzuni tushuntiray?") }, modifier = Modifier.fillMaxWidth())
-        Button(enabled = !busy && endpoint.startsWith("https://") && subject.isNotBlank() && grade.toIntOrNull() in 1..11 && question.isNotBlank(), onClick = {
+        Button(enabled = !busy && endpoint.startsWith("https://") && subject.isNotBlank() && (grade.toIntOrNull() ?: 0) in 1..11 && question.isNotBlank(), onClick = {
             val e = endpoint.trim()
             val s = subject.trim()
             val g = grade.toInt()
