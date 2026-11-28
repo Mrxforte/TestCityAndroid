@@ -460,39 +460,12 @@ fun RenderOnboardingAndHomeScreens(
 
         // 13. Bosh sahifa (Main Dashboard)
         "home" -> {
-            HomeDashboardContent(state = state, viewModel = viewModel)
+            PremiumHomeScreen(state = state, viewModel = viewModel)
         }
 
         // 14 & 23. Barcha fanlar / Fanni tanlang
         "subjects", "subjectpick" -> {
-            TestCityScreenHeader(
-                title = screen.title,
-                subtitle = "${state.allSubjects.size} ta fan profili Room lokal bazasida mavjud",
-                groupBadge = screen.group,
-                onBack = { viewModel.navigateBack() }
-            )
-            OutlinedTextField(
-                value = state.subjectSearchQuery,
-                onValueChange = { viewModel.updateSubjectSearchQuery(it) },
-                placeholder = { Text("Fan nomini qidiring…") },
-                singleLine = true,
-                shape = TestCityTheme.styles.chipShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 10.dp)
-                    .testTag("subject_search_input")
-            )
-            val filtered = state.allSubjects.filter {
-                state.subjectSearchQuery.isBlank() ||
-                    it.name.contains(state.subjectSearchQuery, ignoreCase = true) ||
-                    it.family.contains(state.subjectSearchQuery, ignoreCase = true)
-            }
-            filtered.forEach { subj ->
-                SubjectRowItem(
-                    subject = subj,
-                    onClick = { viewModel.selectSubject(subj.code, nextKind = "subject") }
-                )
-            }
+            PremiumSubjectPicker(state, viewModel)
         }
 
         // 15. Qidiruv
@@ -732,47 +705,7 @@ fun RenderOnboardingAndHomeScreens(
 
         // 22. Test markazi
         "testhub" -> {
-            TestCityScreenHeader(
-                title = screen.title,
-                groupBadge = screen.group,
-                onBack = { viewModel.navigateBack() }
-            )
-            TestCityActionRow(
-                title = "Mavzuli test",
-                subtitle = "Fan → sinf → darslik → mavzu",
-                iconSymbol = "▤",
-                onClick = { viewModel.navigateToKind("subjectpick") }
-            )
-            TestCityActionRow(
-                title = "Aralash test",
-                subtitle = "Bir nechta fan yoki mavzu",
-                iconSymbol = "⤨",
-                onClick = { viewModel.navigateToKind("mixedsource") }
-            )
-            TestCityActionRow(
-                title = "DTM simulyatsiya",
-                subtitle = "Yo‘nalish va fan bloklari",
-                iconSymbol = "◎",
-                onClick = { viewModel.navigateToKind("dtmdir") }
-            )
-            TestCityActionRow(
-                title = "Milliy sertifikat",
-                subtitle = "Fanga mos dastur",
-                iconSymbol = "◇",
-                onClick = { viewModel.navigateToKind("national") }
-            )
-            TestCityActionRow(
-                title = "Attestatsiya",
-                subtitle = "Dastur bo‘yicha mashq",
-                iconSymbol = "✓",
-                onClick = { viewModel.navigateToKind("attestation") }
-            )
-            TestCityActionRow(
-                title = "Xalqaro dasturlar",
-                subtitle = "IELTS · TOEFL · SAT · CEFR",
-                iconSymbol = "↗",
-                onClick = { viewModel.navigateToKind("international") }
-            )
+            PremiumTestHubScreen(state, viewModel)
         }
     }
 }
