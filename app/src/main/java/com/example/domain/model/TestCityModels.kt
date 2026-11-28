@@ -31,7 +31,16 @@ data class SampleQuestion(
     val options: List<String>,
     val correctOption: String = "B",
     val explanation: String,
-    val visualBanner: String? = null
+    val visualBanner: String? = null,
+    // Optional source-proof fields: backend banks can populate them without
+    // breaking legacy bundled sample questions.
+    val sourceBook: String? = null,
+    val sourcePage: Int? = null,
+    val sourceQuote: String? = null,
+    val sourceRule: String? = null,
+    val distractorReasons: Map<String, String> = emptyMap(),
+    val directionCode: String? = null,
+    val topicCode: String? = null
 )
 
 data class AuditFinding(
