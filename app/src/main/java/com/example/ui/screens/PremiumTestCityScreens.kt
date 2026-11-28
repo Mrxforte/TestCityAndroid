@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.games.LottieAmbientSparklesLayer
 import com.example.domain.model.SubjectProfile
 import com.example.ui.state.TestCityUiState
 import com.example.ui.viewmodel.TestCityViewModel
@@ -107,6 +108,7 @@ private fun PremiumHero(title: String, subtitle: String, symbol: String) {
             .background(Brush.linearGradient(listOf(DeepPurple, Purple, Color(0xFFB05EF3))))
             .padding(22.dp)
     ) {
+        LottieAmbientSparklesLayer(alpha = 0.23f, modifier = Modifier.matchParentSize())
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, fontSize = 27.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
