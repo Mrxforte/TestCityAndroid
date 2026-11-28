@@ -65,7 +65,9 @@ fun TestCityApp(
     var teacherOpen by remember { mutableStateOf(false) }
     if (teacherOpen) {
         BackHandler { teacherOpen = false }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(dimens.spaceXl)) {
+        // The classroom owns its own scroll container. A second verticalScroll
+        // would give infinite height constraints and crash Compose at runtime.
+        Box(Modifier.fillMaxSize()) {
             AiTeacherScreen(onBack = { teacherOpen = false })
         }
         return
