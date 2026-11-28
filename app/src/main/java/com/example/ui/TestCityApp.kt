@@ -154,7 +154,8 @@ fun TestCityApp(
             containerColor = MaterialTheme.colorScheme.background,
             contentWindowInsets = WindowInsets.safeDrawing,
             topBar = {
-                TestCityTopControlBar(
+                if (state.currentScreen.kind == "profile" && com.example.BuildConfig.DEBUG) {
+                    TestCityTopControlBar(
                     currentScreen = state.currentScreen,
                     dirtyCacheCount = state.dirtyCacheCount,
                     onPrevScreen = { viewModel.stepScreen(-1) },
@@ -162,6 +163,7 @@ fun TestCityApp(
                     onOpenCatalog = { viewModel.toggleScreenCatalog(true) },
                     onOpenAudit = { viewModel.toggleAuditDialog(true) }
                 )
+                }
             },
             bottomBar = {
                 if (state.shouldShowBottomNav) {
@@ -214,7 +216,7 @@ fun TestCityApp(
                             )
                         }
 
-                        LocalFirstInspectorCard(
+                        if (state.currentScreen.kind == "profile" && com.example.BuildConfig.DEBUG) LocalFirstInspectorCard(
                             state = state,
                             onToggleExpanded = { viewModel.toggleInspectorExpanded() },
                             onEvictExpiredCache = { viewModel.triggerCacheMaintenance() },
