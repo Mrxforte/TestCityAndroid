@@ -1,0 +1,233 @@
+package com.example.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.rememberLottieComposition
+import com.example.R
+import com.example.ui.state.TestCityUiState
+import com.example.ui.viewmodel.TestCityViewModel
+
+private val QuizPurple = Color(0xFF7136ED)
+private val QuizDark = Color(0xFF291A68)
+private val QuizInk = Color(0xFF1D1647)
+private val QuizLavender = Color(0xFFF4F0FF)
+
+@Composable
+private fun PremiumHeader(title: String, subtitle: String, emoji: String) {
+    Surface(shape = RoundedCornerShape(27.dp), color = Color.Transparent) {
+        Row(
+            Modifier.fillMaxWidth().background(
+                Brush.linearGradient(listOf(QuizDark, QuizPurple, Color(0xFFAB67F4)))
+            ).padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                Text(subtitle, color = Color.White.copy(alpha = .86f), fontSize = 12.sp)
+            }
+            Text(emoji, fontSize = 48.sp)
+        }
+    }
+}
+
+@Composable
+fun PremiumActiveQuizScreen(state: TestCityUiState, viewModel: TestCityViewModel) {
+    val subject = state.currentSubject ?: state.allSubjects.firstOrNull()
+    val question = state.currentQuestion
+    val mode = when (state.currentScreen.kind) {
+        "dtmquiz" -> "dtm"
+        "mixedquiz" -> "mixed"
+        else -> "topic"
+    }
+    val progress = state.currentQuestionIndex.toFloat() / state.quizSize.coerceAtLeast(1)
+    PremiumHeader(subject?.name ?: "Test ishlash", "${state.selectedGrade}-sinf · ${state.quizMode}", "🧠")
+    Spacer(Modifier.height(15.dp))
+    Surface(shape = RoundedCornerShape(20.dp), color = Color.White, shadowElevation = 5.dp) {
+        Column(Modifier.fillMaxWidth().padding(15.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("${state.currentQuestionIndex} / ${state.quizSize}", fontWeight = FontWeight.Bold, color = QuizInk)
+                Text("${(progress * 100).toInt()}%", color = QuizPurple, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(9.dp))
+            LinearProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
+                color = QuizPurple, trackColor = QuizLavender)
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        OutlinedButton(onClick = { viewModel.navigateToKind("navigator") }, modifier = Modifier.weight(1f)) { Text("▦ Savollar paneli", fontSize = 12.sp) }
+        OutlinedButton(onClick = { viewModel.navigateToKind("pause") }, modifier = Modifier.weight(1f)) { Text("Ⅱ Tanaffus", fontSize = 12.sp) }
+    }
+    Spacer(Modifier.height(12.dp))
+    Surface(shape = RoundedCornerShape(26.dp), color = Color.White, shadowElevation = 7.dp) {
+        Column(Modifier.fillMaxWidth().padding(20.dp)) {
+            Text("SAVOL ${state.currentQuestionIndex}", color = QuizPurple, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Spacer(Modifier.height(14.dp))
+            Text(question?.text ?: "Savol yuklanmoqda...", color = QuizInk, fontWeight = FontWeight.Bold, fontSize = 19.sp, lineHeight = 27.sp)
+            if(!question?.visualBanner.isNullOrBlank()) {
+                Spacer(Modifier.height(12.dp))
+                Surface(shape = RoundedCornerShape(16.dp), color = QuizLavender) {
+                    Text(question?.visualBanner.orEmpty(), Modifier.fillMaxWidth().padding(16.dp),
+                        textAlign = TextAlign.Center, color = QuizInk)
+                }
+            }
+            Spacer(Modifier.height(17.dp))
+            val choices = question?.options.orEmpty()
+            choices.forEachIndexed { index, option ->
+                val letter = ('A' + index).toString()
+                val selected = state.selectedOption == letter
+                val selectionScale by animateFloatAsState(if(selected) 1.01f else 1f, label = "answer_selection")
+                Surface(
+                    onClick = { viewModel.selectQuizAnswer(letter) },
+                    modifier = Modifier.fillMaxWidth().scale(selectionScale).padding(bottom = 9.dp)
+                        .testTag("quiz_option_$letter"),
+                    color = if(selected) QuizLavender else Color(0xFFFAF9FF),
+                    shape = RoundedCornerShape(17.dp),
+                    border = BorderStroke(if(selected) 2.dp else 1.dp, if(selected) QuizPurple else Color(0xFFE5E0F2))
+                ) {
+                    Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(shape = CircleShape, color = if(selected) QuizPurple else Color(0xFFE7E2F2)) {
+                            Box(Modifier.size(35.dp), contentAlignment = Alignment.Center) {
+                                Text(letter, fontWeight = FontWeight.Bold, color = if(selected) Color.White else QuizInk)
+                            }
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Text(option, color = QuizInk, modifier = Modifier.weight(1f), fontWeight = if(selected) FontWeight.SemiBold else FontWeight.Normal)
+                        if(selected) Text("✓", fontWeight = FontWeight.Bold, color = QuizPurple, fontSize = 18.sp)
+                    }
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        OutlinedButton(onClick = { viewModel.toggleBookmarkCurrentQuestion() }) { Text("☆ Saqlash") }
+        Button(
+            onClick = { viewModel.submitCurrentAnswer(mode) },
+            enabled = state.selectedOption.isNotBlank(),
+            modifier = Modifier.weight(1f).testTag("submit_answer_button"),
+            colors = ButtonDefaults.buttonColors(containerColor = QuizPurple),
+            shape = RoundedCornerShape(19.dp),
+            contentPadding = PaddingValues(vertical = 16.dp)
+        ) { Text(if(mode == "dtm") "Javobni saqlash →" else "Tekshirish →", fontWeight = FontWeight.Bold) }
+    }
+}
+
+@Composable
+fun PremiumExplanationScreen(state: TestCityUiState, viewModel: TestCityViewModel) {
+    val q = state.currentQuestion
+    val correct = q != null && state.selectedOption == q.correctOption
+    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.lottie_confetti_burst))
+    PremiumHeader(if(correct) "To‘g‘ri javob!" else "Javob tahlili", if(correct) "Ajoyib! Bilimingiz mustahkam." else "Izoh orqali yaxshiroq o‘rganing.", if(correct) "✅" else "📖")
+    if(correct) {
+        Box(Modifier.fillMaxWidth().height(96.dp)) {
+            LottieAnimation(composition, iterations = 1, modifier = Modifier.fillMaxSize())
+        }
+    } else Spacer(Modifier.height(20.dp))
+    Surface(shape = RoundedCornerShape(25.dp), color = Color.White, shadowElevation = 5.dp) {
+        Column(Modifier.fillMaxWidth().padding(21.dp)) {
+            Text("📚 Izoh va yechim", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = QuizInk)
+            Spacer(Modifier.height(12.dp))
+            Text(q?.explanation ?: "Ushbu savol uchun izoh mavjud emas.", color = QuizInk, lineHeight = 24.sp)
+            Spacer(Modifier.height(16.dp))
+            Surface(shape = RoundedCornerShape(15.dp), color = Color(0xFFDAF7E9)) {
+                Text("To‘g‘ri javob: ${q?.correctOption ?: "—"}", Modifier.fillMaxWidth().padding(15.dp),
+                    fontWeight = FontWeight.Bold, color = Color(0xFF12744A))
+            }
+            Spacer(Modifier.height(10.dp))
+            Text("Darslik: ${state.selectedBook.replace('_', ' ')}", color = Color(0xFF6B6784), fontSize = 12.sp)
+        }
+    }
+    Spacer(Modifier.height(20.dp))
+    Button(onClick = { viewModel.proceedToNextQuestion() }, modifier = Modifier.fillMaxWidth().testTag("next_question_button"),
+        colors = ButtonDefaults.buttonColors(containerColor = QuizPurple)) { Text("Keyingi savol →") }
+    TextButton(onClick = { viewModel.finishQuizNow("Mavzuli test", "result") }, modifier = Modifier.fillMaxWidth()) { Text("Natijani ko‘rish", color = QuizPurple) }
+}
+
+@Composable
+fun PremiumResultScreen(state: TestCityUiState, viewModel: TestCityViewModel) {
+    val total = state.quizSize.coerceAtLeast(1)
+    val right = (total * state.lastScorePercent / 100).coerceIn(0, total)
+    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.lottie_victory_trophy))
+    PremiumHeader("Test natijasi", "Sinov yakunlandi — natijangiz tayyor!", "🏆")
+    Box(Modifier.fillMaxWidth().height(155.dp), contentAlignment = Alignment.Center) {
+        LottieAnimation(composition, iterations = LottieConstants.IterateForever, modifier = Modifier.size(155.dp))
+    }
+    Surface(color = Color.White, shape = RoundedCornerShape(26.dp), shadowElevation = 6.dp) {
+        Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("${state.lastScorePercent}%", color = QuizPurple, fontSize = 48.sp, fontWeight = FontWeight.ExtraBold)
+            Text("$right / $total to‘g‘ri javob", fontWeight = FontWeight.Bold, color = QuizInk)
+            Spacer(Modifier.height(16.dp))
+            LinearProgressIndicator(progress = { (state.lastScorePercent / 100f).coerceIn(0f,1f) },
+                modifier = Modifier.fillMaxWidth().height(11.dp).clip(CircleShape),
+                color = QuizPurple, trackColor = QuizLavender)
+            Spacer(Modifier.height(17.dp))
+            Text("✅ To‘g‘ri: $right      ❌ Xato: ${total-right}", color = QuizInk)
+        }
+    }
+    Spacer(Modifier.height(17.dp))
+    Button(onClick = { viewModel.navigateToKind("mistakes") }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = QuizPurple)) {
+        Text("Xatolarni tahlil qilish")
+    }
+    OutlinedButton(onClick = { viewModel.navigateToKind("subjectpick") }, modifier = Modifier.fillMaxWidth()) { Text("Qayta test ishlash") }
+    TextButton(onClick = { viewModel.navigateToKind("home") }, modifier = Modifier.fillMaxWidth()) { Text("Bosh sahifaga qaytish") }
+}
+
+@Composable
+fun PremiumArcadeHub(state: TestCityUiState, viewModel: TestCityViewModel) {
+    PremiumHeader("O‘yinlar olami", "Bilimni o‘yinga aylantiring · ${state.xpPoints} XP", "🎮")
+    Spacer(Modifier.height(15.dp))
+    Text("O‘ynash uchun birini tanlang", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = QuizInk)
+    Spacer(Modifier.height(12.dp))
+    val games = listOf(
+        Triple("🧩", "Krossvord 2026", "crossword"),
+        Triple("🔤", "Word Connect", "word"),
+        Triple("🎈", "Bubble Word Sky", "speed"),
+        Triple("🧠", "Xotira kartalari", "memory"),
+        Triple("🃏", "Mosini top", "matching"),
+        Triple("🔢", "Ketma-ketlik", "sequence"),
+        Triple("⚡", "To‘g‘ri / noto‘g‘ri", "truefalse")
+    )
+    games.chunked(2).forEach { pair ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            pair.forEachIndexed { i, game ->
+                val color = if((games.indexOf(game) % 4) < 2) Color(0xFFE7D9FF) else Color(0xFFFFDDED)
+                var tapped by remember { mutableStateOf(false) }
+                val scale by animateFloatAsState(if(tapped) .95f else 1f, label = "arcade_tap")
+                Surface(onClick = { tapped = !tapped; viewModel.navigateToKind(game.third) },
+                    modifier = Modifier.weight(1f).scale(scale).testTag("arcade_${game.third}"),
+                    color = color, shape = RoundedCornerShape(24.dp)) {
+                    Column(Modifier.heightIn(min = 159.dp).padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
+                        Text(game.first, fontSize = 51.sp)
+                        Text(game.second, color = QuizInk, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        Text("▶ O‘ynash", color = QuizPurple, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                }
+            }
+            if(pair.size == 1) Spacer(Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(10.dp))
+    }
+}
