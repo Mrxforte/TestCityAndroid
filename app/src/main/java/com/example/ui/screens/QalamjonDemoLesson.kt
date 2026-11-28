@@ -67,7 +67,7 @@ private val Ink = Color(0xFF261648)
 private val BoardGreen = Color(0xFF1B5552)
 
 @Composable
-fun QalamjonDemoLesson(onBack: () -> Unit) {
+fun QalamjonDemoLesson(onBack: () -> Unit, onNavigate: (String) -> Unit = {}) {
     val context = LocalContext.current
     var index by remember { mutableIntStateOf(0) }
     var running by remember { mutableStateOf(true) }
@@ -116,7 +116,34 @@ fun QalamjonDemoLesson(onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxWidth().background(LightLilac).verticalScroll(rememberScrollState())) {
+    Scaffold(
+        containerColor = LightLilac,
+        bottomBar = {
+            NavigationBar(containerColor = Color(0xFFF6EEFF)) {
+                data class Tab(val label: String, val kind: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+                val tabs = listOf(
+                    Tab("Bosh", "home", Icons.Default.Home),
+                    Tab("AI Ustoz", "teacher", Icons.Default.AutoAwesome),
+                    Tab("Testlar", "testhub", Icons.Default.Article),
+                    Tab("Reyting", "leaderboard", Icons.Default.EmojiEvents),
+                    Tab("Profil", "profile", Icons.Default.Person)
+                )
+                tabs.forEach { tab ->
+                    NavigationBarItem(
+                        selected = tab.kind == "teacher",
+                        onClick = { if (tab.kind != "teacher") onNavigate(tab.kind) },
+                        icon = { Icon(tab.icon, tab.label) },
+                        label = { Text(tab.label, maxLines = 1, fontSize = 10.sp) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Purple, selectedTextColor = Purple,
+                            indicatorColor = Color(0xFFE5D0FF))
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+    Column(Modifier.fillMaxWidth().padding(innerPadding).background(LightLilac)
+        .verticalScroll(rememberScrollState())) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Orqaga", tint = Ink) }
@@ -232,6 +259,7 @@ fun QalamjonDemoLesson(onBack: () -> Unit) {
         Text("DEMO · Internet va backend talab qilinmaydi. Jonli AI suhbat keyin ulanadi.",
             color = Color(0xFF675780), fontSize = 11.sp, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
+    }
     }
 }
 
