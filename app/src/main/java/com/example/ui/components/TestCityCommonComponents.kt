@@ -57,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -209,50 +210,52 @@ fun TestCityScreenHeader(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val dimens = TestCityTheme.dimens
-    Column(modifier = modifier.fillMaxWidth()) {
+    Surface(
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(27.dp),
+        color = Color.Transparent,
+        modifier = modifier.fillMaxWidth().padding(bottom = 14.dp)
+    ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier
+                .background(Brush.linearGradient(listOf(
+                    Color(0xFF291A68), Color(0xFF7136ED), Color(0xFFAA69F0)
+                )))
+                .padding(horizontal = 17.dp, vertical = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Surface(
                 onClick = onBack,
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .testTag("header_back_button")
+                color = Color.White.copy(alpha = 0.18f),
+                modifier = Modifier.testTag("header_back_button")
             ) {
-                Box(
-                    modifier = Modifier.size(40.dp),
-                    contentAlignment = Alignment.Center
-                ) {
+                Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Orqaga",
-                        modifier = Modifier.size(20.dp)
+                        tint = Color.White
                     )
                 }
             }
-            TestCityPillBadge(text = groupBadge)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Color.White,
+                    maxLines = 2
+                )
+                if(!subtitle.isNullOrBlank()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = .84f),
+                        maxLines = 3
+                    )
+                }
+            }
         }
-        Spacer(modifier = Modifier.height(dimens.spaceMd))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        if (!subtitle.isNullOrBlank()) {
-            Spacer(modifier = Modifier.height(dimens.spaceXs))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Spacer(modifier = Modifier.height(dimens.spaceMd))
     }
 }
 
@@ -336,7 +339,8 @@ fun TestCityActionRow(
         onClick = onClick,
         shape = styles.rowShape,
         color = containerColor,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
+        shadowElevation = 2.dp,
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 5.dp)
