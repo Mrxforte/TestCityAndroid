@@ -156,8 +156,37 @@ fun PremiumExplanationScreen(state: TestCityUiState, viewModel: TestCityViewMode
                 Text("To‘g‘ri javob: ${q?.correctOption ?: "—"}", Modifier.fillMaxWidth().padding(15.dp),
                     fontWeight = FontWeight.Bold, color = Color(0xFF12744A))
             }
-            Spacer(Modifier.height(10.dp))
-            Text("Darslik: ${state.selectedBook.replace('_', ' ')}", color = Color(0xFF6B6784), fontSize = 12.sp)
+            val chosen = state.selectedOption
+            if (!correct && chosen.isNotBlank() && q != null) {
+                val selectedIndex = chosen.first().uppercaseChar() - 'A'
+                val selectedText = q.options.getOrNull(selectedIndex)
+                val reason = selectedText?.let { q.distractorReasons[it] }
+                    ?: q.distractorReasons[chosen]
+                if (!reason.isNullOrBlank()) {
+                    Spacer(Modifier.height(12.dp))
+                    Surface(shape = RoundedCornerShape(15.dp), color = Color(0xFFFFF0EF)) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                            Text("Nega tanlagan javobingiz noto‘g‘ri?", fontWeight = FontWeight.Bold, color = Color(0xFF9A342E))
+                            Spacer(Modifier.height(5.dp))
+                            Text(reason, color = QuizInk, lineHeight = 22.sp)
+                        }
+                    }
+                }
+            }
+            if (!q?.sourceRule.isNullOrBlank()) {
+                Spacer(Modifier.height(14.dp))
+                Text("Qoida yoki formula", color = QuizPurple, fontWeight = FontWeight.Bold)
+                Text(q?.sourceRule.orEmpty(), color = QuizInk, lineHeight = 22.sp)
+            }
+            if (!q?.sourceQuote.isNullOrBlank()) {
+                Spacer(Modifier.height(14.dp))
+                Text("Manba matni", color = QuizPurple, fontWeight = FontWeight.Bold)
+                Text(q?.sourceQuote.orEmpty(), color = QuizInk, lineHeight = 22.sp)
+            }
+            Spacer(Modifier.height(12.dp))
+            val sourceLabel = q?.sourceBook ?: state.selectedBook.replace('_', ' ')
+            val pageLabel = q?.sourcePage?.let { " · ${it}-bet" }.orEmpty()
+            Text("Manba: $sourceLabel$pageLabel", color = Color(0xFF6B6784), fontSize = 12.sp)
         }
     }
     Spacer(Modifier.height(20.dp))
