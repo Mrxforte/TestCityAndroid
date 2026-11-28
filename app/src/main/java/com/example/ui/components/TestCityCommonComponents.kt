@@ -628,7 +628,7 @@ fun TestCityBottomNavBar(
         NavTab("Bosh", "home", Icons.Default.Home),
         NavTab("Testlar", "testhub", Icons.AutoMirrored.Filled.LibraryBooks),
         NavTab("O‘yinlar", "games", Icons.Default.SportsEsports),
-        NavTab("Reyting", "leaderboard", Icons.Default.EmojiEvents),
+        NavTab("Sertifikat", "certificates", Icons.Default.EmojiEvents),
         NavTab("Profil", "profile", Icons.Default.Person)
     )
 
@@ -658,9 +658,9 @@ fun TestCityBottomNavBar(
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = TestCityColors.Blue,
-                    selectedTextColor = TestCityColors.Blue,
-                    indicatorColor = TestCityColors.SkySoft,
+                    selectedIconColor = Color(0xFF6C3CEB),
+                    selectedTextColor = Color(0xFF6C3CEB),
+                    indicatorColor = Color(0xFFF0E8FF),
                     unselectedIconColor = TestCityColors.Muted,
                     unselectedTextColor = TestCityColors.Muted
                 ),
