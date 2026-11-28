@@ -355,60 +355,12 @@ fun RenderQuizAndExamScreens(
 
         // 33, 47, 56, 62, 66. Active Quiz Screens
         "quiz", "mixedquiz", "dtmquiz", "nationalquiz", "attestationquiz" -> {
-            ActiveQuizScreenContent(state = state, viewModel = viewModel)
+            PremiumActiveQuizScreen(state = state, viewModel = viewModel)
         }
 
         // 34. Javob izohi
         "explanation" -> {
-            val question = state.currentQuestion ?: viewModel.let {
-                state.currentQuestion
-            }
-            val isCorrect = state.selectedOption == (question?.correctOption ?: "B")
-            TestCityScreenHeader(
-                title = screen.title,
-                groupBadge = screen.group,
-                onBack = { viewModel.navigateBack() }
-            )
-            TestCityPillBadge(
-                text = if (isCorrect) "To‘g‘ri javob (✓)" else "Javobni qayta ko‘rib chiqing",
-                backgroundColor = if (isCorrect) TestCityColors.SuccessBg else TestCityColors.FailureBg,
-                contentColor = if (isCorrect) TestCityColors.Success else TestCityColors.Failure
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Card(
-                shape = TestCityTheme.styles.cardShape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(18.dp)) {
-                    Text(
-                        text = "Javob izohi",
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = question?.explanation ?: "To‘g‘ri javob darslik manbasi bilan tasdiqlangan.",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Manba: ${subject.name} · ${state.selectedBook.replace('_', ' ')}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            TestCityAdBannerPlaceholder()
-            TestCityPrimaryButton(
-                text = "Keyingi savol",
-                onClick = { viewModel.proceedToNextQuestion() },
-                testTag = "next_question_button"
-            )
-            TestCitySecondaryButton(
-                text = "Natijani ko‘rish",
-                onClick = { viewModel.finishQuizNow("Mavzuli test", "result") }
-            )
+            PremiumExplanationScreen(state = state, viewModel = viewModel)
         }
 
         // 35. Savollar xaritasi
@@ -541,7 +493,7 @@ fun RenderQuizAndExamScreens(
 
         // 38, 48, 58, 63, 72. Test / Exam Results
         "result", "mixedresult", "dtmresult", "nationalresult", "internationalresult" -> {
-            QuizResultScreenContent(state = state, viewModel = viewModel)
+            PremiumResultScreen(state = state, viewModel = viewModel)
         }
 
         // 39. Xatolar tahlili
