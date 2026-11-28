@@ -153,8 +153,16 @@ fun PremiumExplanationScreen(state: TestCityUiState, viewModel: TestCityViewMode
             Text(q?.explanation ?: "Ushbu savol uchun izoh mavjud emas.", color = QuizInk, lineHeight = 24.sp)
             Spacer(Modifier.height(16.dp))
             Surface(shape = RoundedCornerShape(15.dp), color = Color(0xFFDAF7E9)) {
-                Text("To‘g‘ri javob: ${q?.correctOption ?: "—"}", Modifier.fillMaxWidth().padding(15.dp),
-                    fontWeight = FontWeight.Bold, color = Color(0xFF12744A))
+                Column(Modifier.fillMaxWidth().padding(15.dp)) {
+                    Text("To‘g‘ri javob: ${q?.correctOption ?: "—"}",
+                        fontWeight = FontWeight.Bold, color = Color(0xFF12744A))
+                    val correctIndex = (q?.correctOption?.firstOrNull()?.uppercaseChar() ?: 'A') - 'A'
+                    val correctText = q?.options?.getOrNull(correctIndex)
+                    if (!correctText.isNullOrBlank()) {
+                        Spacer(Modifier.height(5.dp))
+                        Text(correctText, color = QuizInk, lineHeight = 22.sp)
+                    }
+                }
             }
             val chosen = state.selectedOption
             if (!correct && chosen.isNotBlank() && q != null) {
