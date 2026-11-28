@@ -1,6 +1,9 @@
 package com.example.ui.screens
 
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -50,6 +53,7 @@ internal object QalamjonDemo {
     val beats = listOf(
         QalamjonBeat("Salom! Men Qalamjon. Bugun tenglamani birga yechamiz!", QalamjonMotion.WAVE, emptyList(), 3600),
         QalamjonBeat("Tenglama — noma'lum sonni topishga yordam beradi.", QalamjonMotion.TALK, listOf("Bugungi mavzu", "Chiziqli tenglama"), 3800),
+        QalamjonBeat("Bir oz o'ylab ko'raylik. Noma'lum x ni yolg'iz qoldirishimiz kerak.", QalamjonMotion.THINK, listOf("2x + 6 = 14", "Nima qilish kerak?"), 3800),
         QalamjonBeat("Avval tenglamani doskaga yozamiz.", QalamjonMotion.JUMP, listOf("2x + 6 = 14"), 2600),
         QalamjonBeat("Ikki tomondan ham oltini ayiramiz.", QalamjonMotion.WRITE, listOf("2x + 6 = 14", "2x = 14 - 6"), 4100),
         QalamjonBeat("O'n to'rtdan oltini ayirsak, sakkiz qoladi.", QalamjonMotion.POINT, listOf("2x + 6 = 14", "2x = 8"), 3800),
@@ -77,6 +81,7 @@ fun QalamjonDemoLesson(onBack: () -> Unit, onNavigate: (String) -> Unit = {}) {
     var input by remember { mutableStateOf("") }
     var submitted by remember { mutableStateOf(false) }
     var written by remember { mutableIntStateOf(0) }
+    var completedSpeech by remember { mutableStateOf<String?>(null) }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     val beat = QalamjonDemo.beats[index]
 
@@ -86,23 +91,46 @@ fun QalamjonDemoLesson(onBack: () -> Unit, onNavigate: (String) -> Unit = {}) {
             if (status != TextToSpeech.SUCCESS) voiceStatus = "Qurilmada ovoz xizmati mavjud emas."
         }
         tts = engine
+        engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            private val main = Handler(Looper.getMainLooper())
+            override fun onStart(utteranceId: String?) = Unit
+            override fun onDone(utteranceId: String?) {
+                main.post { completedSpeech = utteranceId }
+            }
+            override fun onError(utteranceId: String?) {
+                main.post { completedSpeech = utteranceId }
+            }
+        })
         onDispose { engine.stop(); engine.shutdown(); tts = null }
     }
 
     // Autoplay begins immediately on screen entry. A missing Uzbek voice does not block animation.
     LaunchedEffect(index, running, voiceReady, soundEnabled) {
         if (!running) return@LaunchedEffect
+        val utteranceId = "qalamjon-$index"
+        var speechStarted = false
         if (soundEnabled && voiceReady) {
             val voice = tts
             if (voice != null) {
                 val localeResult = voice.setLanguage(Locale.forLanguageTag("uz-UZ"))
                 if (localeResult >= TextToSpeech.LANG_AVAILABLE) {
-                    voice.speak(beat.speech, TextToSpeech.QUEUE_FLUSH, null, "qalamjon-$index")
+                    completedSpeech = null
+                    speechStarted = voice.speak(beat.speech, TextToSpeech.QUEUE_FLUSH, null, utteranceId) ==
+                        TextToSpeech.SUCCESS
                     voiceStatus = ""
                 } else voiceStatus = "O'zbekcha TTS o'rnatilmagan: dars matn bilan davom etadi."
             }
         }
-        delay(beat.durationMs)
+        if (speechStarted) {
+            // Follow actual TTS completion, bounded so a broken speech engine cannot stall the demo.
+            val maxWait = (beat.speech.length * 145L).coerceIn(beat.durationMs, 17000L)
+            var elapsed = 0L
+            while (completedSpeech != utteranceId && elapsed < maxWait) {
+                delay(100)
+                elapsed += 100L
+            }
+            delay(450)
+        } else delay(beat.durationMs)
         if (index < QalamjonDemo.beats.lastIndex) index++ else running = false
     }
     LaunchedEffect(index) {
@@ -271,6 +299,8 @@ private fun PencilMascot(motion: QalamjonMotion, modifier: Modifier = Modifier) 
         infiniteRepeatable(tween(750, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "floating")
     val swing by pulse.animateFloat(-9f, 11f,
         infiniteRepeatable(tween(450, easing = LinearEasing), RepeatMode.Reverse), label = "arms")
+    val mouthPulse by pulse.animateFloat(0.35f, 1f,
+        infiniteRepeatable(tween(220, easing = LinearEasing), RepeatMode.Reverse), label = "speech-mouth")
     val blink by pulse.animateFloat(1f, 0.23f,
         infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Reverse), label = "blink")
     val leap by animateFloatAsState(
@@ -327,8 +357,8 @@ private fun PencilMascot(motion: QalamjonMotion, modifier: Modifier = Modifier) 
         drawCircle(Color(0xFFFF9F7D),7*sx,xy(43f,139f))
         drawCircle(Color(0xFFFF9F7D),7*sx,xy(102f,139f))
         if (talking) {
-            drawOval(Color(0xFF7D284B),xy(62f,138f),Size(22*sx,18*sy))
-            drawOval(Color(0xFFFFA4B0),xy(67f,147f),Size(12*sx,6*sy))
+            drawOval(Color(0xFF7D284B),xy(62f,138f),Size(22*sx,(5f+13f*mouthPulse)*sy))
+            drawOval(Color(0xFFFFA4B0),xy(67f,141f+7f*mouthPulse),Size(12*sx,(3f+3f*mouthPulse)*sy))
         } else {
             val smile = Path().apply { moveTo(61*sx,143*sy); quadraticTo(73*sx,158*sy,88*sx,142*sy) }
             drawPath(smile,Color(0xFF762B4D),style = Stroke(width=3*sx))
