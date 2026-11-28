@@ -80,6 +80,12 @@ private suspend fun readPhoto(endpoint: String, bitmap: Bitmap): String = withCo
 
 @Composable
 fun AiTeacherScreen(onBack: () -> Unit) {
+    // Launch the local animated teacher immediately; backend configuration is optional later.
+    QalamjonDemoLesson(onBack)
+}
+
+@Composable
+private fun LegacyAiTeacherScreen(onBack: () -> Unit) {
     var adaptive by remember { mutableStateOf(false) }
     if (adaptive) { AdaptiveStudyScreen { adaptive = false }; return }
     var endpoint by remember { mutableStateOf("") }
