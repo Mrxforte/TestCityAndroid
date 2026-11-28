@@ -68,7 +68,13 @@ fun TestCityApp(
         // The classroom owns its own scroll container. A second verticalScroll
         // would give infinite height constraints and crash Compose at runtime.
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            AiTeacherScreen(onBack = { teacherOpen = false })
+            AiTeacherScreen(
+                onBack = { teacherOpen = false },
+                onNavigate = { kind ->
+                    teacherOpen = false
+                    viewModel.navigateToKind(kind)
+                }
+            )
         }
         return
     }
