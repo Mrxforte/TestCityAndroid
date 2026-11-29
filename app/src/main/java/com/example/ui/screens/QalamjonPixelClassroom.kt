@@ -29,8 +29,8 @@ private val ClassroomLilac = Color(0xFFF4EAFE)
 
 /**
  * Qalamjon classroom illustration with independent Compose board text.
- * The static artwork is retained; animated semantic cues are overlaid.
- * Independent skeletal character animation and live AI are not yet implemented.
+ * 2D illustrated classroom with animated semantic cues overlaid.
+ * Skeletal rigging and live AI are not enabled.
  */
 @Composable
 fun QalamjonPixelClassroom(onBack: () -> Unit, onNavigate: (String) -> Unit = {}) {
@@ -119,8 +119,14 @@ fun QalamjonPixelClassroom(onBack: () -> Unit, onNavigate: (String) -> Unit = {}
             }
             Spacer(Modifier.height(6.dp))
             BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1223f / 580f)) {
-                QalamjonRig(
-                    motion = motionPreset,
+                Image(
+                    painter = painterResource(R.drawable.qalamjon_classroom),
+                    contentDescription = "Qalamjonning 2D cartoon sinfxonasi",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.FillBounds
+                )
+                QalamjonMotionOverlay(
+                    preset = motionPreset,
                     playing = playing,
                     modifier = Modifier.fillMaxSize()
                 )
