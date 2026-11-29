@@ -2,6 +2,7 @@ package com.example.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.domain.model.QuizAnswerReview
 import com.example.domain.repository.TestCityRepository
 import com.example.domain.usecase.DownloadSubjectOfflinePackUseCase
 import com.example.domain.usecase.EvictExpiredCacheUseCase
@@ -255,31 +256,49 @@ class TestCityViewModel @Inject constructor(
     }
 
     fun selectQuizAnswer(option: String) {
-        _uiState.update { it.copy(selectedOption = option) }
+        _uiState.update { state ->
+            // Submitted answers cannot be changed after their feedback is shown.
+            if (state.answerReviews.any { it.questionIndex == state.currentQuestionIndex }) state
+            else state.copy(selectedOption = option)
+        }
     }
 
     fun submitCurrentAnswer(quizType: String) {
         val state = _uiState.value
-        if (state.selectedOption.isEmpty()) return
+        val question = state.currentQuestion ?: return
+        val chosen = state.selectedOption
+        if (chosen.isBlank() || state.answerReviews.any {
+                it.questionIndex == state.currentQuestionIndex
+            }) return
 
-        val isCorrect = state.selectedOption == (state.currentQuestion?.correctOption ?: "B")
-        val updatedCorrect = if (isCorrect) state.correctCountInSession + 1 else state.correctCountInSession
+        val review = QuizAnswerReview(state.currentQuestionIndex, question, chosen)
+        val reviews = state.answerReviews + review
+        val examKind = state.currentScreen.kind in setOf(
+            "dtmquiz", "nationalquiz", "attestationquiz", "internationalquiz"
+        )
+        _uiState.update { it.copy(
+            answerReviews = reviews, activeReview = review,
+            correctCountInSession = reviews.count { entry -> entry.isCorrect }
+        ) }
 
-        if (quizType == "dtm") {
-            val nextQ = state.currentQuestionIndex + 1
-            if (nextQ > state.quizSize) {
-                finalizeAttemptAndNavigate("DTM simulyatsiya", "dtmresult", updatedCorrect)
-            } else {
-                _uiState.update {
-                    it.copy(
-                        currentQuestionIndex = nextQ,
-                        selectedOption = "",
-                        correctCountInSession = updatedCorrect
-                    )
+        // Never reveal answers mid-exam: examine mistakes only after submitting.
+        if (examKind || quizType == "dtm") {
+            val last = state.currentQuestionIndex >= state.quizSize
+            if (last) {
+                val result = when (state.currentScreen.kind) {
+                    "dtmquiz" -> "dtmresult"
+                    "nationalquiz", "attestationquiz" -> "nationalresult"
+                    "internationalquiz" -> "internationalresult"
+                    else -> "dtmresult"
                 }
+                finalizeAttemptAndNavigate("Imtihon", result, reviews.count { it.isCorrect })
+            } else {
+                _uiState.update { it.copy(
+                    currentQuestionIndex = state.currentQuestionIndex + 1,
+                    selectedOption = "", activeReview = null
+                ) }
             }
         } else {
-            _uiState.update { it.copy(correctCountInSession = updatedCorrect) }
             navigateToKind("explanation")
         }
     }
@@ -288,46 +307,60 @@ class TestCityViewModel @Inject constructor(
         val state = _uiState.value
         val nextQ = state.currentQuestionIndex + 1
         if (nextQ > state.quizSize) {
-            finalizeAttemptAndNavigate("Mavzuli test", "result", state.correctCountInSession)
+            finalizeAttemptAndNavigate("Mavzuli test", "result",
+                state.answerReviews.count { it.isCorrect })
         } else {
-            _uiState.update {
-                it.copy(
-                    currentQuestionIndex = nextQ,
-                    selectedOption = ""
-                )
-            }
+            _uiState.update { it.copy(
+                currentQuestionIndex = nextQ,
+                selectedOption = "",
+                activeReview = null
+            ) }
             navigateToKind("quiz")
         }
+    }
+
+    fun openMistakeExplanation(review: QuizAnswerReview) {
+        // Only reviewed answers can be shown from the finished attempt.
+        val state = _uiState.value
+        if (review !in state.answerReviews || state.currentScreen.kind != "mistakes") return
+        _uiState.update { it.copy(activeReview = review) }
+        navigateToKind("explanation")
+    }
+
+    fun returnToMistakes() {
+        navigateToKind("mistakes")
     }
 
     fun jumpToQuestion(questionNumber: Int) {
         _uiState.update {
             it.copy(
                 currentQuestionIndex = questionNumber.coerceIn(1, it.quizSize),
-                selectedOption = ""
+                selectedOption = it.answerReviews.firstOrNull {
+                    review -> review.questionIndex == questionNumber
+                }?.selectedOption ?: "",
+                activeReview = null
             )
         }
         navigateToKind("quiz")
     }
 
     fun finishQuizNow(modeLabel: String = "Mavzuli test", resultKind: String = "result") {
-        val state = _uiState.value
-        val effectiveCorrect = if (state.correctCountInSession == 0) {
-            (state.quizSize * 4) / 5
-        } else {
-            state.correctCountInSession
-        }
-        finalizeAttemptAndNavigate(modeLabel, resultKind, effectiveCorrect)
+        // An unanswered / incorrect attempt must never be fabricated as 80%.
+        finalizeAttemptAndNavigate(modeLabel, resultKind,
+            _uiState.value.answerReviews.count { it.isCorrect })
     }
 
     private fun finalizeAttemptAndNavigate(modeLabel: String, resultKind: String, correctCount: Int) {
         val state = _uiState.value
-        val percent = ((correctCount.toDouble() / state.quizSize.coerceAtLeast(1)) * 100.0).toInt()
+        val safeCorrect = correctCount.coerceIn(0, state.quizSize.coerceAtLeast(1))
+        val percent = ((safeCorrect.toDouble() / state.quizSize.coerceAtLeast(1)) * 100.0).toInt()
         _uiState.update {
             it.copy(
                 lastScorePercent = percent.coerceIn(0, 100),
+                lastCorrectCount = safeCorrect,
                 currentQuestionIndex = 1,
                 selectedOption = "",
+                activeReview = null,
                 correctCountInSession = 0,
                 xpPoints = it.xpPoints + 15
             )
@@ -338,7 +371,7 @@ class TestCityViewModel @Inject constructor(
                 subjectCode = state.selectedSubjectCode,
                 grade = state.selectedGrade,
                 totalQuestions = state.quizSize,
-                correctAnswers = correctCount
+                correctAnswers = safeCorrect
             )
         }
         navigateToKind(resultKind)
