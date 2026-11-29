@@ -206,9 +206,22 @@ fun PremiumExplanationScreen(state: TestCityUiState, viewModel: TestCityViewMode
                 Text(q?.sourceQuote.orEmpty(), color = QuizInk, lineHeight = 22.sp)
             }
             Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(6.dp))
+            Text("Darslik va mavzu", color = QuizPurple, fontWeight = FontWeight.Bold)
             if (!q?.sourceBook.isNullOrBlank()) {
-                val pageLabel = q?.sourcePage?.let { " · ${it}-bet" }.orEmpty()
-                Text("Manba: ${q?.sourceBook}$pageLabel", color = Color(0xFF6B6784), fontSize = 12.sp)
+                Text("Kitob: ${q?.sourceBook}", color = QuizInk, fontSize = 14.sp)
+            }
+            val topic = q?.topicTitle?.takeIf { it.isNotBlank() }
+                ?: q?.topicCode?.takeIf { it.isNotBlank() }
+            if (topic != null) {
+                Text("Mavzu: $topic", color = QuizInk, fontSize = 14.sp)
+            }
+            if (q?.sourcePage != null && q.sourcePage > 0) {
+                Text("Bet: ${q.sourcePage}", color = QuizInk, fontSize = 14.sp)
+            }
+            if (q?.sourceBook.isNullOrBlank() && topic == null && q?.sourcePage == null) {
+                Text("Bu savolning darslik, mavzu va bet ma’lumotlari hali tasdiqlanmagan.",
+                    color = Color(0xFF6B6784), fontSize = 12.sp)
             }
         }
     }
