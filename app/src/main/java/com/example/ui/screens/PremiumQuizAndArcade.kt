@@ -212,14 +212,14 @@ fun PremiumExplanationScreen(state: TestCityUiState, viewModel: TestCityViewMode
                 Text("Kitob: ${q?.sourceBook}", color = QuizInk, fontSize = 14.sp)
             }
             val topic = q?.topicTitle?.takeIf { it.isNotBlank() }
-                ?: q?.topicCode?.takeIf { it.isNotBlank() }
             if (topic != null) {
                 Text("Mavzu: $topic", color = QuizInk, fontSize = 14.sp)
             }
-            if (q?.sourcePage != null && q.sourcePage > 0) {
-                Text("Bet: ${q.sourcePage}", color = QuizInk, fontSize = 14.sp)
+            val sourcePage = q?.sourcePage?.takeIf { it > 0 }
+            if (sourcePage != null) {
+                Text("Bet: $sourcePage", color = QuizInk, fontSize = 14.sp)
             }
-            if (q?.sourceBook.isNullOrBlank() && topic == null && q?.sourcePage == null) {
+            if (q?.sourceBook.isNullOrBlank() && topic == null && sourcePage == null) {
                 Text("Bu savolning darslik, mavzu va bet ma’lumotlari hali tasdiqlanmagan.",
                     color = Color(0xFF6B6784), fontSize = 12.sp)
             }
