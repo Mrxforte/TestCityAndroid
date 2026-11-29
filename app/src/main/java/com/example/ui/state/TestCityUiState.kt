@@ -4,6 +4,7 @@ import com.example.domain.model.AttemptRecord
 import com.example.domain.model.AuditFinding
 import com.example.domain.model.CacheEntryState
 import com.example.domain.model.OfflinePackRecord
+import com.example.domain.model.QuizAnswerReview
 import com.example.domain.model.SampleQuestion
 import com.example.domain.model.SavedQuestionRecord
 import com.example.domain.model.ScreenMetadata
@@ -29,6 +30,9 @@ data class TestCityUiState(
     val currentQuestionIndex: Int = 1,
     val selectedOption: String = "",
     val correctCountInSession: Int = 0,
+    val answerReviews: List<QuizAnswerReview> = emptyList(),
+    val activeReview: QuizAnswerReview? = null,
+    val lastCorrectCount: Int = 0,
     val lastScorePercent: Int = 80,
     val mixedSubjects: List<String> = listOf("tarix", "matematika"),
     val mixedWeights: Map<String, Int> = mapOf("tarix" to 1, "matematika" to 1),
