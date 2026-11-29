@@ -119,14 +119,8 @@ fun QalamjonPixelClassroom(onBack: () -> Unit, onNavigate: (String) -> Unit = {}
             }
             Spacer(Modifier.height(6.dp))
             BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1223f / 580f)) {
-                Image(
-                    painter = painterResource(R.drawable.qalamjon_classroom),
-                    contentDescription = "Qalamjon va doskali sinfxona",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.FillBounds
-                )
-                QalamjonMotionOverlay(
-                    preset = motionPreset,
+                QalamjonRig(
+                    motion = motionPreset,
                     playing = playing,
                     modifier = Modifier.fillMaxSize()
                 )
