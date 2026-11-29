@@ -133,6 +133,18 @@ class TestCityViewModel @Inject constructor(
 
     fun navigateToKind(kind: String) {
         val target = repository.getScreenByKind(kind) ?: return
+        val active = _uiState.value.currentScreen.kind
+        val quizScreens = setOf("quiz", "mixedquiz", "dtmquiz", "nationalquiz",
+            "attestationquiz", "internationalquiz")
+        val continuing = setOf("explanation", "navigator", "pause", "confirm")
+        val newSession = kind in quizScreens && active !in quizScreens && active !in continuing
+        if (newSession) {
+            _uiState.update { it.copy(
+                answerReviews = emptyList(), activeReview = null,
+                correctCountInSession = 0, currentQuestionIndex = 1,
+                selectedOption = "", lastCorrectCount = 0
+            ) }
+        }
         navigateToScreenId(target.id, recordBackStack = true)
     }
 
