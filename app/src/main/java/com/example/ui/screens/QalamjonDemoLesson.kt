@@ -82,6 +82,7 @@ fun QalamjonDemoLesson(onBack: () -> Unit, onNavigate: (String) -> Unit = {}) {
     var submitted by remember { mutableStateOf(false) }
     var written by remember { mutableIntStateOf(0) }
     var completedSpeech by remember { mutableStateOf<String?>(null) }
+    var isSpeaking by remember { mutableStateOf(false) }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     val beat = QalamjonDemo.beats[index]
 
@@ -93,9 +94,11 @@ fun QalamjonDemoLesson(onBack: () -> Unit, onNavigate: (String) -> Unit = {}) {
         tts = engine
         engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             private val main = Handler(Looper.getMainLooper())
-            override fun onStart(utteranceId: String?) = Unit
+            override fun onStart(utteranceId: String?) {
+                main.post { isSpeaking = true }
+            }
             override fun onDone(utteranceId: String?) {
-                main.post { completedSpeech = utteranceId }
+                main.post { completedSpeech = utteranceId; isSpeaking = false }
             }
             override fun onError(utteranceId: String?) {
                 main.post { completedSpeech = utteranceId }
@@ -106,7 +109,7 @@ fun QalamjonDemoLesson(onBack: () -> Unit, onNavigate: (String) -> Unit = {}) {
 
     // Autoplay begins immediately on screen entry. A missing Uzbek voice does not block animation.
     LaunchedEffect(index, running, voiceReady, soundEnabled) {
-        if (!running) return@LaunchedEffect
+        if (!running) { isSpeaking = false; return@LaunchedEffect }
         val utteranceId = "qalamjon-$index"
         var speechStarted = false
         if (soundEnabled && voiceReady) {
@@ -118,7 +121,7 @@ fun QalamjonDemoLesson(onBack: () -> Unit, onNavigate: (String) -> Unit = {}) {
                     speechStarted = voice.speak(beat.speech, TextToSpeech.QUEUE_FLUSH, null, utteranceId) ==
                         TextToSpeech.SUCCESS
                     voiceStatus = ""
-                } else voiceStatus = "O'zbekcha TTS o'rnatilmagan: dars matn bilan davom etadi."
+                } else { isSpeaking = false; voiceStatus = "O'zbekcha TTS o'rnatilmagan: dars matn bilan davom etadi." }
             }
         }
         if (speechStarted) {
@@ -130,7 +133,7 @@ fun QalamjonDemoLesson(onBack: () -> Unit, onNavigate: (String) -> Unit = {}) {
                 elapsed += 100L
             }
             delay(450)
-        } else delay(beat.durationMs)
+        } else { isSpeaking = false; delay(beat.durationMs) }
         if (index < QalamjonDemo.beats.lastIndex) index++ else running = false
     }
     LaunchedEffect(index) {
@@ -209,7 +212,13 @@ fun QalamjonDemoLesson(onBack: () -> Unit, onNavigate: (String) -> Unit = {}) {
                 }
                 Row(Modifier.fillMaxWidth().padding(10.dp).height(280.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    PencilMascot(beat.motion, Modifier.weight(0.39f).fillMaxHeight())
+                    PencilMascot(
+                        motion = if (submitted) {
+                            if (input.trim() == "5") QalamjonMotion.CELEBRATE else QalamjonMotion.THINK
+                        } else beat.motion,
+                        modifier = Modifier.weight(0.39f).fillMaxHeight(),
+                        talking = running && !submitted && (isSpeaking || !soundEnabled || voiceStatus.isNotBlank())
+                    )
                     Box(Modifier.weight(0.61f).fillMaxHeight().padding(vertical = 14.dp)) {
                         Box(Modifier.fillMaxSize()
                             .shadow(6.dp, RoundedCornerShape(13.dp))
@@ -293,7 +302,7 @@ fun QalamjonDemoLesson(onBack: () -> Unit, onNavigate: (String) -> Unit = {}) {
 
 /** Fully drawable 2D mascot. Pink eraser, yellow pencil body, two gloves, no legs. */
 @Composable
-private fun PencilMascot(motion: QalamjonMotion, modifier: Modifier = Modifier) {
+private fun PencilMascot(motion: QalamjonMotion, modifier: Modifier = Modifier, talking: Boolean = false) {
     val pulse = rememberInfiniteTransition(label = "qalamjon-motion")
     val bob by pulse.animateFloat(0f, 7f,
         infiniteRepeatable(tween(750, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "floating")
@@ -313,8 +322,12 @@ private fun PencilMascot(motion: QalamjonMotion, modifier: Modifier = Modifier) 
             QalamjonMotion.JUMP -> -22f
             else -> 0f
         }, animationSpec = tween(500), label = "pose")
-    val talking = motion in setOf(QalamjonMotion.TALK, QalamjonMotion.WRITE,
-        QalamjonMotion.POINT, QalamjonMotion.WAVE, QalamjonMotion.CELEBRATE)
+    val waving = motion == QalamjonMotion.WAVE
+    val celebrating = motion == QalamjonMotion.CELEBRATE
+    val writing = motion == QalamjonMotion.WRITE
+    val pointing = motion == QalamjonMotion.POINT || writing
+    val listening = motion == QalamjonMotion.LISTEN
+    val thinking = motion == QalamjonMotion.THINK
     Canvas(modifier.graphicsLayer { rotationZ = rotate; translationY = bob + leap }
         .semantics { contentDescription = "Qalamjon animatsiyali qalam ustoz: $motion" }) {
         val sx = size.width / 140f
@@ -364,16 +377,40 @@ private fun PencilMascot(motion: QalamjonMotion, modifier: Modifier = Modifier) 
             drawPath(smile,Color(0xFF762B4D),style = Stroke(width=3*sx))
         }
         // Separate arm movements keep the same character rig in every lesson beat.
-        val wave = motion in setOf(QalamjonMotion.WAVE, QalamjonMotion.CELEBRATE)
-        val pointing = motion in setOf(QalamjonMotion.POINT, QalamjonMotion.WRITE)
-        val leftY = if (wave) 110f+swing else 159f
-        val rightY = if (pointing) 101f+swing/3 else if (wave) 112f-swing else 158f
+        val leftY = when {
+            celebrating -> 89f + swing * .7f
+            waving -> 103f + swing
+            thinking -> 121f + swing * .15f
+            listening -> 158f
+            else -> 159f + swing * .12f
+        }
+        val rightY = when {
+            celebrating -> 88f - swing * .7f
+            writing -> 91f + swing * .55f
+            pointing -> 103f + swing * .25f
+            waving -> 113f - swing
+            thinking -> 129f
+            else -> 158f + swing * .12f
+        }
         line(33f,154f,12f,leftY,Color(0xFF603837),8f)
         line(111f,154f,133f,rightY,Color(0xFF603837),8f)
         drawCircle(Color.White,11*sx,xy(12f,leftY))
         drawCircle(Color.White,11*sx,xy(133f,rightY))
         if (pointing) {
             line(132f,rightY,139f,rightY-19f,Color.White,6f)
+            if (writing) {
+                // A tiny chalk tip makes the handwriting pose visually meaningful.
+                drawLine(Color(0xFFFFF5C4), xy(139f,rightY-19f), xy(141f,rightY-29f), 3*sx)
+            }
+        }
+        if (thinking) {
+            // Thought bubbles appear only while explaining a difficult step.
+            drawCircle(Color.White.copy(alpha=.8f), 4*sx, xy(117f,89f))
+            drawCircle(Color.White.copy(alpha=.85f), 6*sx, xy(126f,73f))
+        }
+        if (celebrating) {
+            drawCircle(Color(0xFFFFE66D), 4*sx, xy(18f,72f))
+            drawCircle(Color(0xFFFFE66D), 5*sx, xy(124f,62f))
         }
     }
 }
