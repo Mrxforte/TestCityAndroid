@@ -166,7 +166,7 @@ internal fun QalamjonRig(
     motion: Qalamjon700.Preset,
     playing: Boolean,
     modifier: Modifier = Modifier,
-    @DrawableRes sourceDrawable: Int = com.example.ui.R.drawable.qalamjon_classroom
+    @DrawableRes sourceDrawable: Int = com.example.R.drawable.qalamjon_classroom
 ) {
     val context = LocalContext.current
     val rig = remember(sourceDrawable) {
