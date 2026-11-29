@@ -58,9 +58,14 @@ fun PremiumActiveQuizScreen(state: TestCityUiState, viewModel: TestCityViewModel
     val question = state.currentQuestion
     val mode = when (state.currentScreen.kind) {
         "dtmquiz" -> "dtm"
+        "nationalquiz" -> "national"
+        "attestationquiz" -> "attestation"
+        "internationalquiz" -> "international"
         "mixedquiz" -> "mixed"
         else -> "topic"
     }
+    val exam = mode in setOf("dtm", "national", "attestation", "international")
+    val alreadyAnswered = state.answerReviews.any { it.questionIndex == state.currentQuestionIndex }
     val progress = state.currentQuestionIndex.toFloat() / state.quizSize.coerceAtLeast(1)
     PremiumHeader(subject?.name ?: "Test ishlash", "${state.selectedGrade}-sinf · ${state.quizMode}", "🧠")
     Spacer(Modifier.height(15.dp))
@@ -100,7 +105,7 @@ fun PremiumActiveQuizScreen(state: TestCityUiState, viewModel: TestCityViewModel
                 val selected = state.selectedOption == letter
                 val selectionScale by animateFloatAsState(if(selected) 1.01f else 1f, label = "answer_selection")
                 Surface(
-                    onClick = { viewModel.selectQuizAnswer(letter) },
+                    onClick = { if (!alreadyAnswered) viewModel.selectQuizAnswer(letter) },
                     modifier = Modifier.fillMaxWidth().scale(selectionScale).padding(bottom = 9.dp)
                         .testTag("quiz_option_$letter"),
                     color = if(selected) QuizLavender else Color(0xFFFAF9FF),
@@ -126,19 +131,23 @@ fun PremiumActiveQuizScreen(state: TestCityUiState, viewModel: TestCityViewModel
         OutlinedButton(onClick = { viewModel.toggleBookmarkCurrentQuestion() }) { Text("☆ Saqlash") }
         Button(
             onClick = { viewModel.submitCurrentAnswer(mode) },
-            enabled = state.selectedOption.isNotBlank(),
+            enabled = state.selectedOption.isNotBlank() && !alreadyAnswered,
             modifier = Modifier.weight(1f).testTag("submit_answer_button"),
             colors = ButtonDefaults.buttonColors(containerColor = QuizPurple),
             shape = RoundedCornerShape(19.dp),
             contentPadding = PaddingValues(vertical = 16.dp)
-        ) { Text(if(mode == "dtm") "Javobni saqlash →" else "Tekshirish →", fontWeight = FontWeight.Bold) }
+        ) { Text(if(exam) "Javobni saqlash →" else "Tekshirish →", fontWeight = FontWeight.Bold) }
     }
 }
 
 @Composable
 fun PremiumExplanationScreen(state: TestCityUiState, viewModel: TestCityViewModel) {
-    val q = state.currentQuestion
-    val correct = q != null && state.selectedOption == q.correctOption
+    val review = state.activeReview
+    val q = review?.question
+    val correct = review?.isCorrect == true
+    val fromMistakes = state.backStack.lastOrNull()?.let { id ->
+        state.allScreens.firstOrNull { it.id == id }?.kind == "mistakes"
+    } == true
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.lottie_confetti_burst))
     PremiumHeader(if(correct) "To‘g‘ri javob!" else "Javob tahlili", if(correct) "Ajoyib! Bilimingiz mustahkam." else "Izoh orqali yaxshiroq o‘rganing.", if(correct) "✅" else "📖")
     if(correct) {
@@ -150,7 +159,9 @@ fun PremiumExplanationScreen(state: TestCityUiState, viewModel: TestCityViewMode
         Column(Modifier.fillMaxWidth().padding(21.dp)) {
             Text("📚 Izoh va yechim", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = QuizInk)
             Spacer(Modifier.height(12.dp))
-            Text(q?.explanation ?: "Ushbu savol uchun izoh mavjud emas.", color = QuizInk, lineHeight = 24.sp)
+            Text(q?.text ?: "Savol ma’lumoti mavjud emas.", fontWeight = FontWeight.SemiBold, color = QuizInk)
+            Spacer(Modifier.height(10.dp))
+            Text(q?.explanation?.takeIf { it.isNotBlank() } ?: "Bu savol uchun tasdiqlangan izoh hali mavjud emas.", color = QuizInk, lineHeight = 24.sp)
             Spacer(Modifier.height(16.dp))
             Surface(shape = RoundedCornerShape(15.dp), color = Color(0xFFDAF7E9)) {
                 Column(Modifier.fillMaxWidth().padding(15.dp)) {
@@ -164,19 +175,22 @@ fun PremiumExplanationScreen(state: TestCityUiState, viewModel: TestCityViewMode
                     }
                 }
             }
-            val chosen = state.selectedOption
+            val chosen = review?.selectedOption.orEmpty()
             if (!correct && chosen.isNotBlank() && q != null) {
                 val selectedIndex = chosen.first().uppercaseChar() - 'A'
                 val selectedText = q.options.getOrNull(selectedIndex)
-                val reason = selectedText?.let { q.distractorReasons[it] }
-                    ?: q.distractorReasons[chosen]
-                if (!reason.isNullOrBlank()) {
+                val reason = review?.mistakeReason
+                if (true) {
                     Spacer(Modifier.height(12.dp))
                     Surface(shape = RoundedCornerShape(15.dp), color = Color(0xFFFFF0EF)) {
                         Column(Modifier.fillMaxWidth().padding(14.dp)) {
                             Text("Nega tanlagan javobingiz noto‘g‘ri?", fontWeight = FontWeight.Bold, color = Color(0xFF9A342E))
                             Spacer(Modifier.height(5.dp))
-                            Text(reason, color = QuizInk, lineHeight = 22.sp)
+                            Text("Siz tanlagan: $chosen — ${selectedText ?: "—"}", color = QuizInk, lineHeight = 22.sp)
+                            Spacer(Modifier.height(5.dp))
+                            Text(reason?.takeIf { it.isNotBlank() }
+                                ?: "Bu variant noto‘g‘ri. Yuqoridagi yechim va to‘g‘ri javobni solishtiring; aynan ushbu variantga oid sabab bankda hali kiritilmagan.",
+                                color = QuizInk, lineHeight = 22.sp)
                         }
                     }
                 }
@@ -198,15 +212,20 @@ fun PremiumExplanationScreen(state: TestCityUiState, viewModel: TestCityViewMode
         }
     }
     Spacer(Modifier.height(20.dp))
-    Button(onClick = { viewModel.proceedToNextQuestion() }, modifier = Modifier.fillMaxWidth().testTag("next_question_button"),
-        colors = ButtonDefaults.buttonColors(containerColor = QuizPurple)) { Text("Keyingi savol →") }
-    TextButton(onClick = { viewModel.finishQuizNow("Mavzuli test", "result") }, modifier = Modifier.fillMaxWidth()) { Text("Natijani ko‘rish", color = QuizPurple) }
+    if (fromMistakes) {
+        Button(onClick = { viewModel.returnToMistakes() }, modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = QuizPurple)) { Text("Xatolar tahliliga qaytish") }
+    } else {
+        Button(onClick = { viewModel.proceedToNextQuestion() }, modifier = Modifier.fillMaxWidth().testTag("next_question_button"),
+            colors = ButtonDefaults.buttonColors(containerColor = QuizPurple)) { Text("Keyingi savol →") }
+        TextButton(onClick = { viewModel.finishQuizNow("Mavzuli test", "result") }, modifier = Modifier.fillMaxWidth()) { Text("Natijani ko‘rish", color = QuizPurple) }
+    }
 }
 
 @Composable
 fun PremiumResultScreen(state: TestCityUiState, viewModel: TestCityViewModel) {
     val total = state.quizSize.coerceAtLeast(1)
-    val right = (total * state.lastScorePercent / 100).coerceIn(0, total)
+    val right = state.lastCorrectCount.coerceIn(0, total)
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.lottie_victory_trophy))
     PremiumHeader("Test natijasi", "Sinov yakunlandi — natijangiz tayyor!", "🏆")
     Box(Modifier.fillMaxWidth().height(155.dp), contentAlignment = Alignment.Center) {
