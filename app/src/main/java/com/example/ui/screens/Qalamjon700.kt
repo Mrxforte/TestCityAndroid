@@ -36,11 +36,11 @@ internal object Qalamjon700 {
     fun forSpeech(speech: String, fallback: QalamjonMotion): Preset {
         val lower = speech.lowercase()
         val gesture = when {
-            listOf("salom", "assalom").any(lower::contains) -> Gesture.GREET
-            listOf("yozamiz", "yozing", "doskaga").any(lower::contains) -> Gesture.WRITE
-            listOf("ayiramiz", "bo'lamiz", "bo‘lamiz", "hisob").any(lower::contains) -> Gesture.COUNT
-            listOf("tekshiramiz", "ko'ring", "ko‘ring", "savol").any(lower::contains) -> Gesture.ASK
-            listOf("ajoyib", "barakalla", "to'g'ri", "to‘g‘ri").any(lower::contains) -> Gesture.CELEBRATE
+            listOf("salom", "assalom").any { lower.contains(it) } -> Gesture.GREET
+            listOf("yozamiz", "yozing", "doskaga").any { lower.contains(it) } -> Gesture.WRITE
+            listOf("ayiramiz", "bo'lamiz", "bo‘lamiz", "hisob").any { lower.contains(it) } -> Gesture.COUNT
+            listOf("tekshiramiz", "ko'ring", "ko‘ring", "savol").any { lower.contains(it) } -> Gesture.ASK
+            listOf("ajoyib", "barakalla", "to'g'ri", "to‘g‘ri").any { lower.contains(it) } -> Gesture.CELEBRATE
             fallback == QalamjonMotion.WRITE -> Gesture.WRITE
             fallback == QalamjonMotion.POINT -> Gesture.POINT
             fallback == QalamjonMotion.LISTEN -> Gesture.LISTEN
