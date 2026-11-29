@@ -43,6 +43,23 @@ data class SampleQuestion(
     val topicCode: String? = null
 )
 
+/** One immutable answer snapshot; retained when a new question is displayed. */
+data class QuizAnswerReview(
+    val questionIndex: Int,
+    val question: SampleQuestion,
+    val selectedOption: String
+) {
+    val isCorrect: Boolean get() = selectedOption == question.correctOption
+    val selectedText: String?
+        get() = question.options.getOrNull(selectedOption.firstOrNull()?.uppercaseChar()?.minus('A') ?: -1)
+    val correctText: String?
+        get() = question.options.getOrNull(question.correctOption.firstOrNull()?.uppercaseChar()?.minus('A') ?: -1)
+    val mistakeReason: String?
+        get() = selectedText?.let(question.distractorReasons::get)
+            ?: question.distractorReasons[selectedOption]
+}
+
+
 data class AuditFinding(
     val area: String,
     val finding: String,
