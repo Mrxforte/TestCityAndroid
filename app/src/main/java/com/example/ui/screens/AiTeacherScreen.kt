@@ -81,7 +81,7 @@ private suspend fun readPhoto(endpoint: String, bitmap: Bitmap): String = withCo
 @Composable
 fun AiTeacherScreen(onBack: () -> Unit, onNavigate: (String) -> Unit = {}) {
     // Launch the local animated teacher immediately; backend configuration is optional later.
-    QalamjonDemoLesson(onBack, onNavigate)
+    QalamjonPixelClassroom(onBack, onNavigate)
 }
 
 @Composable
