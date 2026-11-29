@@ -40,7 +40,9 @@ data class SampleQuestion(
     val sourceRule: String? = null,
     val distractorReasons: Map<String, String> = emptyMap(),
     val directionCode: String? = null,
-    val topicCode: String? = null
+    val topicCode: String? = null,
+    /** Human-readable verified topic title provided by the question source. */
+    val topicTitle: String? = null
 )
 
 /** One immutable answer snapshot; retained when a new question is displayed. */
