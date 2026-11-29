@@ -503,20 +503,32 @@ fun RenderQuizAndExamScreens(
                 groupBadge = screen.group,
                 onBack = { viewModel.navigateBack() }
             )
-            TestCityActionRow(
-                title = "1-savol · ${subject.name}",
-                subtitle = "Tanlovingiz A · to‘g‘ri javob B",
-                iconSymbol = "↻",
-                onClick = { viewModel.navigateToKind("explanation") }
-            )
-            TestCityActionRow(
-                title = "4-savol · Atamalar va qoidalar",
-                subtitle = "Izoh va darslik manbasini ko‘rish",
-                iconSymbol = "↻",
-                onClick = { viewModel.navigateToKind("explanation") }
-            )
+            val mistakes = state.answerReviews.filterNot { it.isCorrect }
+            if (mistakes.isEmpty()) {
+                Text(
+                    if (state.answerReviews.isEmpty())
+                        "Hali tekshirilgan javoblar yo‘q."
+                    else "Ajoyib! Bu urinishda noto‘g‘ri javoblar yo‘q.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(18.dp)
+                )
+            } else {
+                Text(
+                    "${mistakes.size} ta noto‘g‘ri javob · izohlarni ko‘rish uchun savolni bosing",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(vertical = 12.dp)
+                )
+                mistakes.forEach { review ->
+                    TestCityActionRow(
+                        title = "${review.questionIndex}-savol · ${review.question.text.take(66)}",
+                        subtitle = "Siz: ${review.selectedOption} · To‘g‘ri: ${review.question.correctOption}",
+                        iconSymbol = "↻",
+                        onClick = { viewModel.openMistakeExplanation(review) }
+                    )
+                }
+            }
             TestCityPrimaryButton(
-                text = "Xatolar bo‘yicha yangi mashq",
+                text = "Yangi mashq",
                 onClick = { viewModel.navigateToKind("preview") }
             )
         }
@@ -1422,7 +1434,7 @@ private fun QuizResultScreenContent(
     viewModel: TestCityViewModel
 ) {
     val screen = state.currentScreen
-    val correctCount = ((state.quizSize * state.lastScorePercent) / 100).coerceAtLeast(1)
+    val correctCount = state.lastCorrectCount.coerceIn(0, state.quizSize)
 
     TestCityScreenHeader(
         title = screen.title,
