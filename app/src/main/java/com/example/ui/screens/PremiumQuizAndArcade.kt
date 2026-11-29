@@ -180,7 +180,7 @@ fun PremiumExplanationScreen(state: TestCityUiState, viewModel: TestCityViewMode
                 val selectedIndex = chosen.first().uppercaseChar() - 'A'
                 val selectedText = q.options.getOrNull(selectedIndex)
                 val reason = review?.mistakeReason
-                if (true) {
+                run {
                     Spacer(Modifier.height(12.dp))
                     Surface(shape = RoundedCornerShape(15.dp), color = Color(0xFFFFF0EF)) {
                         Column(Modifier.fillMaxWidth().padding(14.dp)) {
@@ -206,9 +206,10 @@ fun PremiumExplanationScreen(state: TestCityUiState, viewModel: TestCityViewMode
                 Text(q?.sourceQuote.orEmpty(), color = QuizInk, lineHeight = 22.sp)
             }
             Spacer(Modifier.height(12.dp))
-            val sourceLabel = q?.sourceBook ?: state.selectedBook.replace('_', ' ')
-            val pageLabel = q?.sourcePage?.let { " · ${it}-bet" }.orEmpty()
-            Text("Manba: $sourceLabel$pageLabel", color = Color(0xFF6B6784), fontSize = 12.sp)
+            if (!q?.sourceBook.isNullOrBlank()) {
+                val pageLabel = q?.sourcePage?.let { " · ${it}-bet" }.orEmpty()
+                Text("Manba: ${q?.sourceBook}$pageLabel", color = Color(0xFF6B6784), fontSize = 12.sp)
+            }
         }
     }
     Spacer(Modifier.height(20.dp))
